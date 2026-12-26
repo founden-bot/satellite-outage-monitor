@@ -106,3 +106,31 @@ When a satellite link drops or loses grid power, monitoring is only half the sta
 ## License
 
 MIT License. Built by [Starport](https://starport.im) (O-mega Enterprise, Inc.). Upstream measurement data: IODA (Georgia Tech), RIPE Atlas (RIPE NCC), US Coast Guard NAVCEN.
+
+## Model Context Protocol (MCP) Server (v1.1.0)
+
+`satellite-outage-monitor` includes a zero-dependency stdio MCP server (`bin/starport-mcp.mjs`) plus a `Dockerfile` that exposes all 8 live Starport MCP tools (`satellite_network_status`, `satellite_sla_report`, `satellite_backup_plan`, `next_rocket_launches`, `space_engineering_jobs`, `space_costs`, `recommend_stargazing_gear`, `plan_launch_viewing_trip`) to Claude Desktop, Cursor, Windsurf, VS Code, and Glama.
+
+### Local stdio (Node.js >= 18)
+
+```json
+{
+  "mcpServers": {
+    "starport": {
+      "command": "node",
+      "args": ["/path/to/satellite-outage-monitor/bin/starport-mcp.mjs"]
+    }
+  }
+}
+```
+
+### Docker
+
+```bash
+docker build -t starport-mcp .
+docker run -i --rm starport-mcp
+```
+
+### Remote Streamable HTTP MCP endpoint
+
+Connect directly without local installation: `https://starport.im/api/mcp`

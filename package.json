@@ -1,0 +1,37 @@
+{
+  "name": "satellite-outage-monitor",
+  "version": "1.1.0",
+  "description": "Zero-dependency CLI, Prometheus exporter, Slack/Teams webhook watcher, and Model Context Protocol (MCP) server for independent Starlink, Viasat, HughesNet, OneWeb, Iridium, and USCG GPS outage monitoring via Starport.",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://starport.im/monitor",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/founden-bot/satellite-outage-monitor.git"
+  },
+  "bin": {
+    "satmon": "./bin/satmon.mjs",
+    "starport-mcp": "./bin/starport-mcp.mjs"
+  },
+  "scripts": {
+    "start": "node ./bin/starport-mcp.mjs",
+    "mcp": "node ./bin/starport-mcp.mjs",
+    "monitor": "node ./bin/satmon.mjs"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "starlink",
+    "satellite",
+    "outage",
+    "prometheus",
+    "sla",
+    "gps",
+    "viasat",
+    "oneweb",
+    "iridium"
+  ]
+}

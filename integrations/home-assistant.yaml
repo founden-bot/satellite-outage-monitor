@@ -1,0 +1,46 @@
+# Home Assistant REST sensor for independent satellite network outage watch
+# Source: Starport (https://starport.im/status) using Georgia Tech IODA + RIPE Atlas
+# Add to your Home Assistant configuration.yaml and restart.
+
+rest:
+  - resource: https://starport.im/api/services/status
+    scan_interval: 300
+    headers:
+      User-Agent: HomeAssistant-Starport-Sensor/1.0
+    sensor:
+      - name: "Starlink Independent Status"
+        unique_id: starport_starlink_status
+        value_template: >
+          {% set s = value_json.services | selectattr('serviceId', 'eq', 'starlink') | list | first %}
+          {{ s.state if s else 'unknown' }}
+        json_attributes_path: "$.services[?(@.serviceId=='starlink')]"
+        json_attributes:
+          - stateNote
+          - outages
+          - latency
+          - bgp
+          - checkedAt
+
+      - name: "Viasat Independent Status"
+        unique_id: starport_viasat_status
+        value_template: >
+          {% set s = value_json.services | selectattr('serviceId', 'eq', 'viasat') | list | first %}
+          {{ s.state if s else 'unknown' }}
+        json_attributes_path: "$.services[?(@.serviceId=='viasat')]"
+        json_attributes:
+          - stateNote
+          - outages
+          - bgp
+          - checkedAt
+
+      - name: "HughesNet Independent Status"
+        unique_id: starport_hughesnet_status
+        value_template: >
+          {% set s = value_json.services | selectattr('serviceId', 'eq', 'hughesnet') | list | first %}
+          {{ s.state if s else 'unknown' }}
+        json_attributes_path: "$.services[?(@.serviceId=='hughesnet')]"
+        json_attributes:
+          - stateNote
+          - outages
+          - bgp
+          - checkedAt

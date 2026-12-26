@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "starport": {
+      "url": "https://starport.im/api/mcp"
+    }
+  }
+}

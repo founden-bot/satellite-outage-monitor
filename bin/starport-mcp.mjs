@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Starport Satellite Outage, SLA & Coverage MCP Server (stdio JSON-RPC 2.0 bridge).
+ * Starport Satellite Outage, SLA, SGP4 Link Budget & EO/RF Overpass MCP Server (stdio JSON-RPC 2.0 bridge).
  *
  * Zero-dependency Model Context Protocol server over stdio that forwards MCP tool
  * discovery and calls to Starport's live remote MCP endpoint (https://starport.im/api/mcp).
@@ -13,7 +13,7 @@ import readline from "node:readline";
 const ENDPOINT = (process.env.STARPORT_MCP_URL || "https://starport.im/api/mcp").trim();
 const SERVER_INFO = {
   name: "starport-satellite-outage-monitor",
-  version: "1.1.0",
+  version: "1.2.0",
 };
 const PROTOCOL_VERSION = "2024-11-05";
 
@@ -26,7 +26,7 @@ async function forwardRemote(method, params, id) {
     method: "POST",
     headers: {
       "content-type": "application/json",
-      "accept": "application/json",
+      accept: "application/json",
       "user-agent": `${SERVER_INFO.name}/${SERVER_INFO.version}`,
     },
     body: JSON.stringify({
@@ -50,8 +50,6 @@ async function forwardRemote(method, params, id) {
 async function handleMessage(msg) {
   if (!msg || typeof msg !== "object" || !msg.method) return;
   const { id, method, params } = msg;
-
-  // Notifications carry no id and expect no response.
   if (id === undefined || id === null) return;
 
   try {
@@ -92,10 +90,7 @@ async function handleMessage(msg) {
     send({
       jsonrpc: "2.0",
       id,
-      error: {
-        code: -32603,
-        message: err instanceof Error ? err.message : String(err),
-      },
+      error: { code: -32000, message: err instanceof Error ? err.message : String(err) },
     });
   }
 }
@@ -105,13 +100,8 @@ rl.on("line", (line) => {
   const trimmed = line.trim();
   if (!trimmed) return;
   try {
-    const msg = JSON.parse(trimmed);
-    void handleMessage(msg);
+    handleMessage(JSON.parse(trimmed));
   } catch {
-    send({
-      jsonrpc: "2.0",
-      id: null,
-      error: { code: -32700, message: "Parse error" },
-    });
+    send({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error" } });
   }
 });

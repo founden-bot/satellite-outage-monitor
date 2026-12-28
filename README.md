@@ -1,136 +1,96 @@
-# Satellite Outage Monitor (Starlink, Viasat, OneWeb, HughesNet, GPS)
+# Satellite Outage Monitor & SGP4 Mission Toolkit (Starport)
 
-Independent, zero-dependency CLI, GitHub Action, Prometheus exporter, Home Assistant sensor, and MCP config for monitoring satellite internet outages and GPS constellation status using [Starport](https://starport.im/status)'s public telemetry API (`https://starport.im/api/services/status`).
+[![Starport MCP server](https://glama.ai/mcp/servers/founden-bot/satellite-outage-monitor/badges/score.svg)](https://glama.ai/mcp/servers/founden-bot/satellite-outage-monitor)
 
-Instead of relying on vendor status pages, Starport measures each satellite operator's autonomous systems independently every 5 minutes using **Georgia Tech IODA** (BGP routing + active `/24` probing) and **RIPE Atlas** (latency probes), plus **US Coast Guard NAVCEN** for GPS.
+Independent, zero-dependency CLI (`satmon`), Python 3 telemetry examples, GitHub Action, Prometheus exporter, Home Assistant sensor, and Model Context Protocol (MCP) server for satellite network outage monitoring, 90-day SLA verification, SGP4 GEO dish link budgets, Earth Observation AOI overpass planning, and LEO RF Doppler passes powered by [Starport](https://starport.im/data/api).
 
-## Live Network Telemetry Snapshot (26 Dec 2026)
+Instead of relying on vendor status pages, Starport measures each satellite operator's autonomous systems independently every 5 minutes using **Georgia Tech IODA** (BGP routing + active `/24` probing) and **RIPE Atlas** (latency probes), plus **US Coast Guard NAVCEN** for GPS and daily **CelesTrak active OMM orbital elements** for SGP4 propagation.
 
-| Network | Autonomous System | Independent Measurement | Live Status Page |
-|---|---|---|---|
-| **Starlink** | AS14593 | IODA BGP + active probing + RIPE Atlas (~46ms median / ~156ms p90) | [starport.im/status/starlink](https://starport.im/status/starlink) |
-| **Viasat** | AS801 | IODA BGP + active probing (active IODA disruption flagged since 30 Nov 2026; 70.69% 90d uptime) | [starport.im/status/viasat](https://starport.im/status/viasat) |
-| **HughesNet** | AS6621 / AS22351 | IODA BGP + active probing | [starport.im/status/hughesnet](https://starport.im/status/hughesnet) |
-| **OneWeb** | AS800 | IODA BGP routing | [starport.im/status/oneweb](https://starport.im/status/oneweb) |
-| **Amazon Leo** | AS16509 | IODA BGP routing | [starport.im/status/amazon-leo](https://starport.im/status/amazon-leo) |
-| **Eutelsat GEO / SES / Kacific / Avanti** | Operator ASNs | IODA BGP + active probing | [starport.im/status](https://starport.im/status) |
-| **GPS Constellation** | NAVCEN | US Coast Guard NANU health (32/32 satellites) + jamming advisories | [starport.im/status/gps](https://starport.im/status/gps) |
+## Glama MCP Server Directory
 
-Need hosted 5-minute Slack, Microsoft Teams, or Discord outage alerts without running your own cron? See [Starport Commercial Pro ($29/mo)](https://starport.im/pro?tier=commercial). Need a one-time **Verified 90-Day Satellite SLA & Outage Certificate (PDF + CSV, $19)** for ISP billing-credit disputes or compliance logs? Generate one directly from [starport.im/status/starlink](https://starport.im/status/starlink?tab=sla#outage-workbench) or [starport.im/status/gps](https://starport.im/status/gps?tab=sla#outage-workbench).
+Try this MCP server online before installing on [Glama](https://glama.ai/mcp/servers/founden-bot/satellite-outage-monitor):
+
+- Browse all 9 live tools and inspect the server quality score on [Glama](https://glama.ai/mcp/servers/founden-bot/satellite-outage-monitor).
+- Test tool calls interactively in your browser using [Glama MCP Inspector](https://glama.ai/mcp/inspector).
+
+## Engineering Deliverables & Hosted Plans
+
+- **Satellite Mission, Link & Overpass Technical Pack ($15 one-time, instant download):** Pure SGP4 + WGS84 + ITU GEO dish pointing (azimuth, elevation, ITU LNB skew, single/double-hop RTT, C/Ku/Ka FSPL, 24h drift), all-weather daytime/nighttime EO AOI overpasses with off-nadir look angles, and LEO RF Doppler passes as a branded A4 PDF + 14-day/24h CSV + `.ics` + raw OMM JSON -> [Open Mission Workbench](https://starport.im/satellite/37258#mission-pack)
+- **Verified 90-Day Satellite SLA & Outage Certificate ($19 one-time):** Signed A4 PDF certificate + complete raw 90-day outage CSV for Starlink, OneWeb, Viasat, Iridium, HughesNet, Amazon Leo, or GPS with Stripe VAT/EIN invoicing -> [Generate SLA Certificate](https://starport.im/status/starlink?tab=sla#outage-workbench)
+- **Full Active Satellite Catalog CSV Bundle ($49 one-time):** Every active satellite in orbit (CelesTrak + GCAT operator, user, purpose, orbit), operator fleet rollups, and sourced outage ledger -> [Download Dataset](https://starport.im/data/satellite-dataset)
+- **Starport Commercial Data Pro ($29/mo or $249/yr):** Hosted 5-minute Slack, Teams, and Discord outage webhooks, unlimited 90-day SLA certificates, daily full-catalog CSV exports, and commercial internal API rights -> [Compare Plans](https://starport.im/pro?tier=commercial)
 
 ---
 
-## 1. CLI Quickstart (Node 18+, zero dependencies)
-
-Check measured satellite networks from any terminal, cron job, Nagios, or Uptime Kuma check:
+## 1. Zero-Dependency CLI (`satmon`, Node 18+)
 
 ```bash
-# Check all independently measured satellite networks
-node bin/check-status.mjs
+git clone https://github.com/founden-bot/satellite-outage-monitor.git
+cd satellite-outage-monitor
 
-# Check specific networks (exits 2 if any are degraded or in outage)
-node bin/check-status.mjs --service starlink,viasat,oneweb,hughesnet
+# Live independent status across Starlink, Viasat, OneWeb, HughesNet, Iridium & GPS
+node ./bin/satmon.mjs status
+node ./bin/satmon.mjs status starlink
 
-# Output machine-readable JSON
-node bin/check-status.mjs --service starlink,viasat --json
+# 90-day independent SLA proof summary or raw sample CSV
+node ./bin/satmon.mjs sla starlink
+node ./bin/satmon.mjs sla gps --csv
 
-# Post automatically to a Slack, Discord, or Microsoft Teams webhook when an outage is detected
-node bin/check-status.mjs --service starlink,viasat --webhook "$ALERT_WEBHOOK_URL"
+# Live SGP4 GEO dish pointing, ITU LNB skew, RTT & C/Ku/Ka FSPL (EUTELSAT KA-SAT 9A)
+node ./bin/satmon.mjs mission 37258 --lat 51.5074 --lon -0.1278
+
+# All-weather daytime/nighttime EO AOI overpasses & off-nadir look angles (Sentinel-2A)
+node ./bin/satmon.mjs mission 40697 --lat 51.5074 --lon -0.1278 --elev 10 --hours 72
+
+# LEO RF radio-horizon acquisition windows & Doppler shift (ISS VHF)
+node ./bin/satmon.mjs mission 25544 --lat 51.5074 --lon -0.1278 --band vhf
 ```
 
-### Exit Codes
-- `0`: All checked networks are operational.
-- `2`: One or more checked networks are `degraded` or in `outage`.
-- `1`: API or network error.
-
 ---
 
-## 2. GitHub Actions Scheduled Outage Watch
-
-Copy [.github/workflows/satellite-watch.yml](.github/workflows/satellite-watch.yml) into your repository and set the `ALERT_WEBHOOK_URL` secret (Slack, Discord, or Teams) to check satellite status every 15 minutes.
-
----
-
-## 3. Home Assistant REST Sensor
-
-Add [integrations/home-assistant.yaml](integrations/home-assistant.yaml) to your Home Assistant `configuration.yaml` to create `sensor.starlink_independent_status`, `sensor.viasat_independent_status`, and `sensor.hughesnet_independent_status` with 90-day uptime, BGP ratio, and RIPE Atlas latency attributes. Combine with a local router ping sensor to tell the difference between a local dish/power issue and a network-wide satellite outage.
-
----
-
-## 4. Prometheus Exporter (Grafana / Alertmanager)
-
-Run the included zero-dependency exporter:
+## 2. Python 3 Telemetry & EO Overpass Example (Zero Dependencies)
 
 ```bash
-PORT=9418 node integrations/prometheus-exporter.mjs
-# Scrapable at http://127.0.0.1:9418/metrics
+python3 ./examples/eo_overpass_and_link_budget.py
 ```
 
-Exposed gauges:
-- `satellite_network_state{service="..."}` (`1` operational, `0.5` degraded, `0` outage)
-- `satellite_network_uptime_90d_pct{service="..."}`
-- `satellite_network_bgp_ratio{service="..."}`
-- `satellite_network_latency_median_ms{service="..."}`
+Calls Starport's public JSON endpoints (`/api/satellites/mission-pack` and `/api/services/sla-report/starlink`) using only Python's standard library (`urllib.request` + `json`). Full OpenAPI 3.1 spec: [`https://starport.im/openapi.json`](https://starport.im/openapi.json).
 
 ---
 
-## 5. AI Agent MCP Server (Claude Desktop, Cursor, Windsurf)
+## 3. Model Context Protocol (MCP) Server (Remote HTTP or Local stdio)
 
-Connect any Model Context Protocol client directly to Starport's live read-only MCP endpoint ([integrations/mcp.json](integrations/mcp.json)):
+Connect Claude Desktop, Cursor, Windsurf, VS Code, or any MCP client directly to Starport's unauthenticated Streamable HTTP endpoint (`https://starport.im/api/mcp`) or run the local stdio bridge (`node ./bin/starport-mcp.mjs`):
 
 ```json
 {
   "mcpServers": {
     "starport": {
+      "type": "http",
       "url": "https://starport.im/api/mcp"
     }
   }
 }
 ```
 
+### Live MCP Tools (9)
+
+1. `satellite_mission_link_budget` - Live SGP4 GEO dish pointing/skew/FSPL, EO AOI overpasses with off-nadir angles, and LEO RF Doppler passes for any active NORAD ID
+2. `satellite_sla_report` - 90-day independent uptime %, outage count, downtime minutes, latency, and $19 SLA PDF checkout link
+3. `satellite_network_status` - Real-time independent status across Starlink, OneWeb, Viasat, Iridium, HughesNet, Amazon Leo, and GPS
+4. `satellite_backup_plan` - Jurisdiction-independent multi-orbit failover plans for maritime, aviation, rural business, home, IoT, or messaging
+5. `space_costs` - 2027 commercial satellite imagery pricing (UP42, SkyFi, Umbra, Planet, Vantor), Starlink country totals, launch trips, and aerospace pay benchmarks
+6. `next_rocket_launches` - Global orbital rocket launch schedule refreshed hourly
+7. `plan_launch_viewing_trip` - Structured Q1 2027 launch viewing trip briefs (Cape Canaveral, Starbase, Vandenberg, Japan, Kourou)
+8. `space_engineering_jobs` - Open aerospace, RF, GNC, propulsion, and satellite engineering roles read daily from employer ATS feeds
+9. `recommend_stargazing_gear` - Optics, mount, and field-power matcher
+
 ---
 
-## Failover & Backup Connectivity Reference
+## 4. Prometheus, GitHub Actions & Home Assistant Integrations
 
-When a satellite link drops or loses grid power, monitoring is only half the stack. Starport maintains verified failover, backup hardware, and launch schedules alongside its live status feeds:
-
-- **Live Outage Watch (all networks):** [starport.im/status](https://starport.im/status)
-- **Starlink Outage & Failover Backups (dual-WAN 5G routers, eSIMs, wireless):** [starport.im/alternatives/starlink](https://starport.im/alternatives/starlink)
-- **Running a Starlink Dish Through a Power Cut (battery & solar sizing):** [starport.im/starlink-power-outage](https://starport.im/starlink-power-outage)
-- **Regional Restrictions & Cut-Off Ledger:** [starport.im/cut-off/starlink](https://starport.im/cut-off/starlink)
-- **GPS Constellation Health & Jamming Watch:** [starport.im/status/gps](https://starport.im/status/gps)
-- **Upcoming Orbital Launches & Viewing Guides:** [starport.im/launches/january-2027](https://starport.im/launches/january-2027)
-- **Verified 90-Day SLA & Outage Certificate (PDF + CSV, $19):** [starport.im/status/starlink?tab=sla](https://starport.im/status/starlink?tab=sla#outage-workbench)
-- **Hosted 5-Minute Team Alerts (Slack / Teams / Discord, $29/mo):** [starport.im/pro?tier=commercial](https://starport.im/pro?tier=commercial)
+See [`integrations/`](./integrations) and [`bin/check-status.mjs`](./bin/check-status.mjs) for drop-in Prometheus exporters, GitHub Actions outage checks, and Home Assistant sensors.
 
 ## License
 
-MIT License. Built by [Starport](https://starport.im) (O-mega Enterprise, Inc.). Upstream measurement data: IODA (Georgia Tech), RIPE Atlas (RIPE NCC), US Coast Guard NAVCEN.
-
-## Model Context Protocol (MCP) Server (v1.1.0)
-
-`satellite-outage-monitor` includes a zero-dependency stdio MCP server (`bin/starport-mcp.mjs`) plus a `Dockerfile` that exposes all 8 live Starport MCP tools (`satellite_network_status`, `satellite_sla_report`, `satellite_backup_plan`, `next_rocket_launches`, `space_engineering_jobs`, `space_costs`, `recommend_stargazing_gear`, `plan_launch_viewing_trip`) to Claude Desktop, Cursor, Windsurf, VS Code, and Glama.
-
-### Local stdio (Node.js >= 18)
-
-```json
-{
-  "mcpServers": {
-    "starport": {
-      "command": "node",
-      "args": ["/path/to/satellite-outage-monitor/bin/starport-mcp.mjs"]
-    }
-  }
-}
-```
-
-### Docker
-
-```bash
-docker build -t starport-mcp .
-docker run -i --rm starport-mcp
-```
-
-### Remote Streamable HTTP MCP endpoint
-
-Connect directly without local installation: `https://starport.im/api/mcp`
+MIT. Telemetry and orbital element attribution: [starport.im/legal/data](https://starport.im/legal/data).

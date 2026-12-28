@@ -1,15 +1,17 @@
 {
-  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-07-09/server.schema.json",
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "im.starport/satellite-outage-monitor",
-  "description": "Independent real-time Starlink, Viasat, HughesNet, OneWeb, Iridium, and USCG GPS outage status, 90-day SLA proof certificates, satellite backup plans, space launches, and aerospace jobs via IODA BGP and RIPE Atlas.",
-  "version": "1.1.0",
+  "title": "Starport Satellite Telemetry, Outage SLA & SGP4 Mission MCP",
+  "description": "Independent Starlink, Viasat, OneWeb, HughesNet, Iridium & GPS outage status, 90-day SLA proof, SGP4 GEO link budgets & LNB skew, EO AOI overpasses, LEO RF Doppler passes, failover plans, launches, and aerospace jobs.",
+  "version": "1.2.0",
+  "websiteUrl": "https://starport.im/data/api",
   "repository": {
     "url": "https://github.com/founden-bot/satellite-outage-monitor",
     "source": "github"
   },
   "remotes": [
     {
-      "transport_type": "streamable-http",
+      "type": "streamable-http",
       "url": "https://starport.im/api/mcp"
     }
   ]

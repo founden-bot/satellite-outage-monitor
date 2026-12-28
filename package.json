@@ -1,10 +1,10 @@
 {
   "name": "satellite-outage-monitor",
-  "version": "1.1.0",
-  "description": "Zero-dependency CLI, Prometheus exporter, Slack/Teams webhook watcher, and Model Context Protocol (MCP) server for independent Starlink, Viasat, HughesNet, OneWeb, Iridium, and USCG GPS outage monitoring via Starport.",
+  "version": "1.2.0",
+  "description": "Zero-dependency CLI, Python examples, Prometheus exporter, GitHub Action, and Model Context Protocol (MCP) server for independent Starlink/Viasat/OneWeb/GPS outage monitoring, 90-day SLA proof, SGP4 GEO dish link budgets, EO AOI overpasses, and LEO RF Doppler passes via Starport.",
   "type": "module",
   "license": "MIT",
-  "homepage": "https://starport.im/monitor",
+  "homepage": "https://starport.im/data/api",
   "repository": {
     "type": "git",
     "url": "https://github.com/founden-bot/satellite-outage-monitor.git"
@@ -32,6 +32,11 @@
     "gps",
     "viasat",
     "oneweb",
-    "iridium"
+    "iridium",
+    "sgp4",
+    "link-budget",
+    "earth-observation",
+    "satcom",
+    "doppler"
   ]
 }

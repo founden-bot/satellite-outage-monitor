@@ -1,6 +1,8 @@
 # Satellite Outage Monitor & SGP4 Mission Toolkit (Starport)
 
 [![Starport MCP server](https://glama.ai/mcp/servers/founden-bot/satellite-outage-monitor/badges/score.svg)](https://glama.ai/mcp/servers/founden-bot/satellite-outage-monitor)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-founden-bot-satellite-outage-monitor-68318d25/badge.svg)](https://www.tensorblock.co/mcp/servers/github-founden-bot-satellite-outage-monitor-68318d25)
+
 
 Independent, zero-dependency CLI (`satmon`), Python 3 telemetry examples, GitHub Action, Prometheus exporter, Home Assistant sensor, and Model Context Protocol (MCP) server for satellite network outage monitoring, 90-day SLA verification, SGP4 GEO dish link budgets, Earth Observation AOI overpass planning, and LEO RF Doppler passes powered by [Starport](https://starport.im/data/api).
 

@@ -37,7 +37,7 @@ scrape_configs:
       - targets: ["127.0.0.1:9418"]
 ```
 
-In Grafana, use **Dashboards > New > Import** and select the downloaded JSON. Confirm that these queries return data in Explore.
+In Grafana, use **Dashboards > New > Import**. Enter dashboard ID **26311** and choose **Load**, or select the downloaded JSON for offline import. Select the Prometheus source and choose **Import**. Confirm that these queries return data in Explore.
 
 ```promql
 starlink_dish_pop_ping_drop_ratio

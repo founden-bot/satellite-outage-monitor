@@ -6,6 +6,10 @@ Independent, zero-dependency CLI (`satmon`), Python 3 telemetry examples, GitHub
 
 Instead of relying on vendor status pages, Starport measures each satellite operator's autonomous systems independently every 5 minutes using **Georgia Tech IODA** (BGP routing + active `/24` probing) and **RIPE Atlas** (latency probes), plus **US Coast Guard NAVCEN** for GPS and daily **CelesTrak active OMM orbital elements** for SGP4 propagation.
 
+## Starlink outage check in Grafana
+
+[Download the dashboard and setup guide](./integrations/starlink-dish-network.md) to compare your terminal's packet loss, restarts and obstructions with independent network readings on one UTC timeline. [Check current Starlink status](https://starport.im/status/starlink?utm_source=github&utm_medium=integration&utm_campaign=dish-check) without installing anything.
+
 ## Glama MCP Server Directory
 
 Try this MCP server online before installing on [Glama](https://glama.ai/mcp/servers/founden-bot/satellite-outage-monitor):
